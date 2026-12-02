@@ -5,6 +5,8 @@
       <nav class="nav-list">
         <RouterLink to="/" class="nav-item">运营概览</RouterLink>
         <RouterLink to="/cross-links" class="nav-item">数据链路</RouterLink>
+        <RouterLink to="/transport" class="nav-item">运输工作台</RouterLink>
+        <RouterLink to="/lab-recheck" class="nav-item">康复复核</RouterLink>
         <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" class="nav-item">
           {{ item.label }}
         </RouterLink>

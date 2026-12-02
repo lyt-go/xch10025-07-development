@@ -82,6 +82,18 @@
             <span v-else class="no-ref">—</span>
           </td>
           <td class="row-actions">
+            <RouterLink
+              v-if="meta.key === 'rescue_record'"
+              class="link"
+              :to="`/rescue_record/${row.id}`"
+              :data-testid="`detail-${row.id}`"
+            >救护详情</RouterLink>
+            <RouterLink
+              v-if="meta.key === 'genetic_sample'"
+              class="link"
+              :to="`/lab-recheck?sample=${row['样本编号']}`"
+              :data-testid="`recheck-${row.id}`"
+            >康复复核</RouterLink>
             <button
               v-for="action in getAvailableActions(row)"
               :key="action"
@@ -160,7 +172,7 @@ const {
   createValues, createWarnings, expandedRow, currentRole, canCreate, crossRefs,
   stats, statusSummary, getRowRefs, toggleRowRefs, getAvailableActions,
   isWarnAction, isActionDisabled, onFieldChange, resetFilters, exportRows,
-  openCreate, submitCreate, runAction,
+  openCreate, submitCreate, runAction, reload,
 } = useWorkbench(() => props.moduleKey)
 </script>
 
@@ -207,7 +219,7 @@ const {
 .status-badge.status-待填写, .status-badge.status-待整理, .status-badge.status-待评估,
 .status-badge.status-待更新, .status-badge.status-待补充, .status-badge.status-待标注,
 .status-badge.status-待复核, .status-badge.status-待分析, .status-badge.status-待立项,
-.status-badge.status-待绘制 {
+.status-badge.status-待绘制, .status-badge.status-再收治中 {
   background: #fef3c7; color: #92400e;
 }
 .status-badge.status-异常数据, .status-badge.status-需复查, .status-badge.status-需重查,

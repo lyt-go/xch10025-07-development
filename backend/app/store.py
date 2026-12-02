@@ -31,17 +31,29 @@ class Store:
         return sqlite3.connect(self.path, timeout=10)
 
     @contextmanager
-    def edit(self, module):
+    def edit(self, *modules):
+        """在同一个写事务里暂存一个或多个模块的记录。
+
+        救护再收治、返站交接和放归复核会同时改动多张业务表，必须一起提交，
+        因此这里一次性锁库、读取所有相关模块，退出时统一写回。
+        """
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            records = self.read(db, module)
-            token = self.active.set((db, module, records))
+            staged = {}
+            for module in modules:
+                db.execute(
+                    "INSERT OR IGNORE INTO modules(name, records) VALUES (?, '[]')",
+                    (module,),
+                )
+                staged[module] = self.read(db, module)
+            token = self.active.set((db, staged))
             try:
                 yield
-                db.execute(
-                    "UPDATE modules SET records=? WHERE name=?",
-                    (json.dumps(records, ensure_ascii=False), module),
-                )
+                for module, records in staged.items():
+                    db.execute(
+                        "UPDATE modules SET records=? WHERE name=?",
+                        (json.dumps(records, ensure_ascii=False), module),
+                    )
             finally:
                 self.active.reset(token)
 
@@ -58,8 +70,10 @@ class Store:
     def rows(self, module):
         active = self.active.get()
         if active:
-            db, current, records = active
-            return records if module == current else self.read(db, module)
+            db, staged = active
+            if module in staged:
+                return staged[module]
+            return self.read(db, module)
         with closing(self.connect()) as db:
             return self.read(db, module)
 
